@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111b34"><title>Welcome to RoomTrack</title><link rel="stylesheet" href="login.css">
+  </head>
+  <body>
+    <main class="card">
+      <img class="brand-logo" src="roomtrack-logo.png" alt="RoomTrack — Classroom Access & Reservation">
+      <section id="welcome">
+        <h1 class="hello">
+          Hi, RoomTrack user!
+        </h1>
+        <p class="hint">
+          ↓ Please choose your destination.
+        </p>
+        <div class="destinations">
+          <button class="dest" onclick="choose('Student')">
+            Student/Professor
+          </button>
+          <button class="dest admin" onclick="choose('Admin')">
+            Admin
+          </button>
+        </div>
+        <div class="legal">
+          RoomTrack classroom access service · Local prototype
+        </div>
+      </section>
+      <section id="login" class="form hidden">
+        <h2 id="form-title">
+          Sign in
+        </h2>
+        <p id="form-hint">
+          Enter the account details provided by your administrator.
+        </p>
+        <div class="error" id="error">
+        </div>
+        <form id="form">
+          <div class="field">
+            <label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="name@school.edu" required>
+          </div>
+          <div class="field hidden" id="role-wrap">
+            <label for="role-choice">Account type</label><select id="role-choice"><option value="Student">Student President</option><option value="Professor">Professor / Adviser</option></select>
+          </div>
+          <div class="field">
+            <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field hidden" id="confirm-wrap">
+            <label for="confirm">Confirm password</label><input id="confirm" type="password" autocomplete="new-password">
+          </div>
+          <button class="submit" id="submit" type="submit">
+            Continue
+          </button>
+        </form>
+        <button class="back" onclick="back()">
+          ← Back to destination choices
+        </button>
+      </section>
+    </main>
+<script>
+const $ = id => document.getElementById(id);
+let mode = '';
+let setup = false;
+function error(message) {
+    $('error').textContent = message;
+    $('error').style.display = 'block';
+}
+function back() {
+    $('login').classList.add('hidden');
+    $('welcome').classList.remove('hidden');
+    $('error').style.display = 'none';
+    $('form').reset();
+}
+async function choose(destination) {
+    mode = destination;
+    $('welcome').classList.add('hidden');
+    $('login').classList.remove('hidden');
+    $('error').style.display = 'none';
+    $('submit').classList.toggle('admin', destination === 'Admin');
+    $('role-wrap').classList.toggle('hidden', destination !== 'Student');
+    $('confirm-wrap').classList.add('hidden');
+    $('confirm').required = false;
+    $('password').minLength = 0;
+    try {
+        let status = await fetch('/api/auth/status').then(r => r.json());
+        if (destination === 'Admin') {
+            setup = status.setupRequired;
+            $('form-title').textContent = setup ? 'Create Admin Account' : 'Admin Login';
+            $('form-hint').textContent = setup ? 'First-time setup: create the administrator email and password. Use at least 12 characters.' : 'Sign in with the administrator account to open the admin console.';
+            $('confirm-wrap').classList.toggle('hidden', !setup);
+            $('confirm').required = setup;
+            $('password').minLength = setup ? 12 : 0;
+            $('password').placeholder = setup ? 'At least 12 characters' : 'Password';
+            $('submit').textContent = setup ? 'Create admin account' : 'Go to admin console';
+        }
+        else {
+            setup = false;
+            $('form-title').textContent = 'Student/Professor Login';
+            $('form-hint').textContent = 'Choose Student President or Professor / Adviser, then enter your assigned login details.';
+            $('submit').textContent = 'Continue to RoomTrack';
+        }
+    }
+    catch (e) {
+        error('Cannot reach RoomTrack. Start the local server and reload this page.');
+    }
+}
+$('form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    $('error').style.display = 'none';
+    const password = $('password').value;
+    if (setup && password !== $('confirm').value)
+        return error('The passwords do not match.');
+    if (setup && password.length < 12)
+        return error('Choose a password with at least 12 characters.');
+    $('submit').disabled = true;
+    try {
+        let endpoint = setup ? '/api/auth/setup' : mode === 'Admin' ? '/api/auth/login' : '/api/auth/user-login';
+        let payload = {
+            email: $('email').value.trim(), password
+        };
+        if (!setup && mode !== 'Admin')
+            payload.role = document.getElementById('role-choice').value;
+        let response = await fetch(endpoint, {
+            method: 'POST', headers: {
+                'content-type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        }), data = await response.json();
+        if (!response.ok)
+            throw new Error(data.error || 'Sign in failed.');
+        location.replace(mode === 'Admin' ? '/admin.html' : '/index.html');
+    }
+    catch (e) {
+        error(e.message);
+        $('submit').disabled = false;
+    }
+});
+fetch('/api/auth/status').then(r => r.json()).then(s => {
+    if (s.authenticated)
+        location.replace(s.isAdmin ? '/admin.html' : '/index.html');
+}).catch(() => {
+});
+</script></body>
+</html>

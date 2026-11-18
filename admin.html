@@ -1,0 +1,328 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoomTrack Admin Console</title><link rel="stylesheet" href="admin.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="side">
+        <div class="brand">
+          <div class="logo">
+            <img src="roomtrack-logo-icon.png" alt="RoomTrack logo">
+          </div>
+          <div>
+            <strong>RoomTrack</strong><small>Admin console</small>
+          </div>
+        </div>
+        <div class="tag">
+          Administration
+        </div>
+        <nav class="nav">
+          <button class="active" onclick="show('overview',this)">
+            &#9638; <span>Admin overview</span>
+          </button>
+          <button onclick="show('users',this)">
+            &#9823; <span>Users & RFID cards</span>
+          </button>
+          <button onclick="show('rooms',this)">
+            &#9633; <span>Classroom setup</span>
+          </button>
+          <button onclick="show('reservations',this)">
+            &#9634; <span>Reservations</span>
+          </button>
+          <button onclick="show('access',this)">
+            &#9681; <span>Access log</span>
+          </button>
+        </nav>
+        <div class="sidefoot">
+          <b>System administration</b>Manage registered accounts, room records, and card assignments.
+        </div>
+      </aside>
+      <main class="main">
+        <header class="top">
+          <div>
+            <a href="index.html">&#8592; RoomTrack</a><b>/ Administrator</b>
+          </div>
+          <div class="adminbadge">
+            <span id="admin-email">Administrator</span>
+            <div class="notification-wrap">
+              <button class="notification-button" id="notification-button" type="button" aria-label="Notifications" onclick="toggleNotifications()">&#128276;<span class="notification-badge" id="notification-count" hidden></span></button>
+              <div class="notification-panel" id="notification-panel" hidden>
+                <div class="notification-head"><b>Notifications</b><button type="button" onclick="markAllNotificationsRead()">Mark all read</button></div>
+                <div class="notification-list" id="notification-list"></div>
+              </div>
+            </div>
+            <button class="action" onclick="signOut()">
+              Sign out
+            </button>
+            <span class="avatar">AD</span>
+          </div>
+        </header>
+        <div class="content" id="view">
+        </div>
+      </main>
+    </div>
+    <div id="modal">
+    </div>
+    <div id="toast">
+    </div>
+<script>
+const seedPeople = [{ name: 'Mika Santos', role: 'Student President', card: '&#8226;&#8226;&#8226;&#8226; 1842', section: '', status: 'Active' }, { name: 'Janelle Cruz', role: 'Student President', card: '&#8226;&#8226;&#8226;&#8226; 2091', section: '', status: 'Active' }, { name: 'Prof. Carlo Reyes', role: 'Professor / Adviser', card: '&#8226;&#8226;&#8226;&#8226; 7730', section: '', status: 'Active' }, { name: 'Prof. Ana Villanueva', role: 'Professor / Adviser', card: 'Not assigned', section: '', status: 'Pending card' }];
+const seedRooms = [{ id: 'ITECH 301', type: 'Public room', capacity: 40, status: 'Available', floor: '3rd Floor' }, { id: 'ITECH 302', type: 'Public room', capacity: 36, status: 'Occupied', floor: '3rd Floor' }, { id: 'Computer Lab 1', type: 'Restricted lab', capacity: 30, status: 'Reserved', floor: '4th Floor' }, { id: 'Computer Lab 2', type: 'Restricted lab', capacity: 28, status: 'Available', floor: '4th Floor' }, { id: 'Multimedia Room', type: 'Restricted room', capacity: 24, status: 'Available', floor: '2nd Floor' }, { id: 'ITECH 204', type: 'Public room', capacity: 42, status: 'Available', floor: '2nd Floor' }];
+let users = JSON.parse(localStorage.getItem('rtPeople') || 'null') || seedPeople;
+let rooms = JSON.parse(localStorage.getItem('rtRooms') || 'null') || seedRooms;
+let requests = [], logs = [];
+let chatReservationId = null, chatTimer = null, reservationRefreshTimer = null;
+let notificationItems = [], notificationTimer = null;
+function persist() { localStorage.setItem('rtPeople', JSON.stringify(users)); localStorage.setItem('rtRooms', JSON.stringify(rooms)); fetch('/api/state', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ people: users, rooms, requests, logs }) }).then(async (r) => { if (r.status === 401) {
+    location.replace('/login.html?next=admin');
+    return;
+} if (!r.ok) {
+    let d = await r.json();
+    throw new Error(d.error || 'Could not save');
+} }).catch(e => toast(e.message || 'Could not save to database')); }
+function initials(s) { return s.split(' ').map(v => v[0]).slice(0, 2).join('').toUpperCase(); }
+function toast(s) { document.querySelector('#toast').innerHTML = `<div class="toast">${s}</div>`; setTimeout(() => document.querySelector('#toast').innerHTML = '', 2200); }
+function status(s) { return `<span class="pill ${s.toLowerCase().includes('pending') ? 'warn' : ''}">${s}</span>`; }
+function userTable(list = users) { return list.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Role</th><th>Section / group</th><th>RFID card</th><th>Login</th><th>Status</th><th></th></tr></thead><tbody>${list.map((u, i) => `<tr><td><b>${u.name}</b></td><td>${u.role}</td><td>${u.section || '—'}</td><td>${u.card}</td><td>${u.email || 'No login email'}<div style="color:#9099aa;margin-top:3px">${u.loginReady ? 'Credentials set' : 'Set up needed'}</div></td><td>${status(u.status)}</td><td><button class="action" onclick="setSection(${i})">Edit section</button> <button class="action" onclick="credentials(${i})">Login details</button> <button class="action" onclick="card(${i})">${u.card === 'Not assigned' ? 'Assign' : 'Edit card'}</button> <button class="action danger" onclick="removeAccount(${i})">Remove account</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No users registered yet.</div>'; }
+function roomTable() { return `<div class="table-wrap"><table class="table"><thead><tr><th>Classroom</th><th>Type</th><th>Capacity</th><th>Status</th><th></th></tr></thead><tbody>${rooms.map((r, i) => `<tr><td><b>${r.id}</b><div style="color:#9099aa;margin-top:3px">${r.floor}</div></td><td>${r.type}</td><td>${r.capacity}</td><td>${status(r.status)}</td><td><button class="action" onclick="cycle(${i})">Update status</button></td></tr>`).join('')}</tbody></table></div>`; }
+function head(title, desc, button = '') { return `<div class="heading"><div><div class="eyebrow">Administrator workspace</div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`; }
+function overview() { return `${head('Admin overview', 'Manage the RoomTrack setup from one dedicated workspace.')}<p class="note">This prototype stores demo records in this browser. It does not connect to real campus accounts or RFID hardware.</p><div class="stats"><div class="card stat"><label>Registered users</label><div class="num">${users.length}</div><div class="sub">Accounts in this workspace</div></div><div class="card stat"><label>RFID cards assigned</label><div class="num">${users.filter(u => u.card !== 'Not assigned').length}</div><div class="sub">Cardholder records</div></div><div class="card stat"><label>Classrooms configured</label><div class="num">${rooms.length}</div><div class="sub">Rooms in the directory</div></div></div><div class="columns"><section class="card panel"><div class="panel-head"><h2>Recent user records</h2><button onclick="show('users',document.querySelectorAll('.nav button')[1])">Manage users &#8594;</button></div>${userTable(users.slice(0, 4))}</section><section class="card panel"><div class="panel-head"><h2>Classroom directory</h2><button onclick="show('rooms',document.querySelectorAll('.nav button')[2])">Manage rooms &#8594;</button></div>${roomTable()}</section></div>`; }
+function usersPage() { return `${head('Users & RFID cards', 'Create user records and assign card identifiers.', `<button class="primary" onclick="addUser()">ï¼‹ Add user</button>`)}<p class="note">RFID entries here are labels for the demonstration. Never enter sensitive card credentials into a public demo.</p><section class="card panel">${userTable()}</section>`; }
+function roomsPage() { return `${head('Classroom setup', 'Maintain room names, room types, and current status.', `<button class="primary" onclick="addRoom()">ï¼‹ Add classroom</button>`)}<section class="card panel">${roomTable()}</section>`; }
+function reservationTable() { let list = requests.slice().reverse(); return list.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Requester</th><th>Section / group</th><th>Classroom</th><th>Schedule</th><th>Purpose</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(r => `<tr><td><b>${r.requester}</b><div style="color:#9099aa;margin-top:3px">${r.role}</div></td><td>${r.section || '—'}</td><td>${r.room}</td><td>${r.date}<div style="color:#9099aa;margin-top:3px">${r.time}</div>${r.scheduleConflict ? '<div class="conflict-note">Overlaps another reservation</div>' : ''}</td><td>${r.purpose}</td><td>${status(r.status)}</td><td><button class="action ${r.lastMessageBy === 'user' ? 'message-new' : ''}" onclick="openChat('${r.id}')">${r.lastMessageBy === 'user' ? 'New message' : 'Chat'}</button> ${String(r.status).toLowerCase().includes('pending') ? `<button class="action" onclick="decide('${r.id}','approve')">Approve</button> <button class="action" onclick="decide('${r.id}','decline')">Decline</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No reservation requests yet.</div>'; }
+function reservationPage() { return `${head('Reservation review', 'Check schedule overlaps and message requesters before making a decision.', '<button class="action" onclick="refreshReservations()">Refresh requests</button>')}<section class="card panel">${reservationTable()}</section>`; }
+function accessLogPage() { return `${head('Access log', 'Search card activity by cardholder, section, or room.', '<button class="action" onclick="refreshAccessLogs()">Refresh log</button>')}<section class="card panel"><div class="toolbar"><input class="search" id="access-log-search" placeholder="Search cardholder, section, or room" oninput="filterAccessLogs(this.value)"></div>${logs.length ? `<div class="table-wrap"><table class="table" id="admin-logs"><thead><tr><th>Cardholder</th><th>Section / group</th><th>Classroom</th><th>Event</th><th>Date & time</th><th>Result</th></tr></thead><tbody>${logs.map(l => `<tr><td><b>${l.person}</b></td><td>${l.section || '—'}</td><td>${l.room}</td><td>${l.event}</td><td>${l.time}</td><td>${status(l.result)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No access events recorded yet.</div>'}</section>`; }
+function filterAccessLogs(query) { const value = query.trim().toLowerCase(); document.querySelectorAll('#admin-logs tbody tr').forEach(row => row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none'); }
+async function decide(id, decision) { try {
+    let response = await fetch('/api/reservations/' + encodeURIComponent(id) + '/decision', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ decision }) }), data = await response.json();
+    if (!response.ok)
+        throw new Error(data.error);
+    let index = requests.findIndex(r => String(r.id) === String(id));
+    if (index >= 0)
+        requests[index] = data.request;
+    if (decision === 'approve') {
+        let room = rooms.find(r => r.id === data.request.room);
+        if (room)
+            room.status = 'Reserved';
+    }
+    show('reservations', document.querySelectorAll('.nav button')[3]);
+    toast(decision === 'approve' ? 'Reservation approved' : 'Reservation declined');
+}
+catch (e) {
+    toast(e.message || 'Could not update request');
+} }
+function show(which, button) { clearInterval(reservationRefreshTimer); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); if (button)
+    button.classList.add('active'); document.querySelector('#view').innerHTML = which === 'users' ? usersPage() : which === 'rooms' ? roomsPage() : which === 'reservations' ? reservationPage() : which === 'access' ? accessLogPage() : overview(); if (which === 'reservations') { refreshReservations(); reservationRefreshTimer = setInterval(refreshReservations, 10000); } if (which === 'access') refreshAccessLogs(); }
+async function refreshAccessLogs() { try { const response = await fetch('/api/state'), data = await response.json(); if (!response.ok) throw new Error(data.error || 'Could not refresh access log'); logs = data.logs || []; if (document.querySelector('.nav button.active')?.textContent.includes('Access log')) document.querySelector('#view').innerHTML = accessLogPage(); } catch (e) { toast(e.message || 'Could not refresh access log'); } }
+async function refreshReservations() {
+    try {
+        const response = await fetch('/api/state'), data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not refresh requests');
+        requests = data.requests || [];
+        const active = document.querySelector('.nav button.active');
+        if (active?.textContent.includes('Reservations')) document.querySelector('#view').innerHTML = reservationPage();
+    } catch (e) { toast(e.message || 'Could not refresh requests'); }
+}
+function openModal(title, body, fn, label = 'Save') { document.querySelector('#modal').innerHTML = `<div class="modalbg" onclick="if(event.target===this)closeAdminModal()"><section class="modal"><h2>${title}</h2>${body}<div class="buttons"><button class="secondary" onclick="closeAdminModal()">Cancel</button><button class="primary" onclick="${fn}">${label}</button></div></section></div>`; }
+function closeAdminModal() { clearInterval(chatTimer); chatReservationId = null; document.querySelector('#modal').innerHTML = ''; }
+function renderSuggestion(suggestion) {
+    const box = document.querySelector('#chat-suggestion');
+    if (!box) return;
+    box.replaceChildren();
+    if (!suggestion) return;
+    const card = document.createElement('section');
+    card.className = 'suggestion-card';
+    const title = document.createElement('b'); title.textContent = 'Alternative schedule';
+    const details = document.createElement('p'); details.textContent = `${suggestion.room} | ${suggestion.date} | ${suggestion.time}`;
+    const state = document.createElement('p'); state.className = 'suggestion-status';
+    state.textContent = suggestion.status === 'pending' ? 'Waiting for the requester to respond.' : `Proposal ${suggestion.status}.`;
+    card.append(title, details, state); box.append(card);
+}
+function renderChat(messages, suggestion) {
+    renderSuggestion(suggestion);
+    const list = document.querySelector('#chat-messages');
+    if (!list) return;
+    list.replaceChildren();
+    if (!messages.length) {
+        const empty = document.createElement('p');
+        empty.className = 'chat-empty';
+        empty.textContent = 'No messages yet. Discuss this reservation schedule with the requester.';
+        list.append(empty);
+        return;
+    }
+    for (const message of messages) {
+        const bubble = document.createElement('article');
+        bubble.className = `chat-bubble ${message.senderKind === 'admin' ? 'chat-self' : 'chat-other'}`;
+        const author = document.createElement('b'); author.textContent = message.senderName;
+        const text = document.createElement('p'); text.textContent = message.message;
+        const time = document.createElement('small'); time.textContent = new Date(message.createdAt).toLocaleString();
+        bubble.append(author, text, time);
+        const remove = document.createElement('button');
+        remove.className = 'chat-delete'; remove.type = 'button'; remove.textContent = 'Delete';
+        remove.addEventListener('click', () => deleteChatMessage(message.id));
+        bubble.append(remove); list.append(bubble);
+    }
+    list.scrollTop = list.scrollHeight;
+}
+async function refreshChat() {
+    if (!chatReservationId) return;
+    try {
+        const response = await fetch(`/api/reservations/${encodeURIComponent(chatReservationId)}/messages`), data = await response.json();
+        if (response.ok) renderChat(data.messages || [], data.suggestion || null);
+    } catch (e) { toast('Could not load reservation messages'); }
+}
+async function openChat(id) {
+    clearInterval(chatTimer); chatReservationId = String(id);
+    openModal('Reservation chat', '<div class="chat-tools"><button class="action" onclick="toggleSuggestionForm()">Suggest alternate schedule</button><button class="action danger" onclick="clearChat()">Clear chat</button></div><div class="chat-suggestion" id="chat-suggestion"></div><div class="chat-suggestion-form" id="suggestion-form" style="display:none"><div class="field"><label for="suggestion-room">Alternative room</label><select id="suggestion-room"></select></div><div class="field"><label for="suggestion-date">Alternative date</label><input id="suggestion-date" type="date"></div><div class="suggestion-times"><div class="field"><label for="suggestion-start">Start time</label><input id="suggestion-start" type="time" step="900" value="09:00"></div><div class="field"><label for="suggestion-end">End time</label><input id="suggestion-end" type="time" step="900" value="11:00"></div></div><div class="suggestion-actions"><button class="primary" onclick="sendSuggestion()">Send proposal</button><button class="secondary" onclick="toggleSuggestionForm(false)">Cancel</button></div></div><div class="chat-thread" id="chat-messages"></div><div class="field"><label for="chat-input">Message to requester</label><textarea class="chat-input" id="chat-input" maxlength="1000" placeholder="Discuss the schedule or suggest another time..."></textarea></div>', 'sendChat()', 'Send message');
+    const picker = document.querySelector('#suggestion-room');
+    for (const room of rooms.filter(r => !String(r.type).toLowerCase().includes('public'))) {
+        const option = document.createElement('option'); option.value = room.id; option.textContent = room.id; picker.append(option);
+    }
+    const current = requests.find(r => String(r.id) === String(id));
+    if (current) {
+        document.querySelector('#suggestion-date').value = current.date || '';
+        const times = String(current.time || '').match(/\d{2}:\d{2}/g) || [];
+        if (times[0]) document.querySelector('#suggestion-start').value = times[0];
+        if (times[1]) document.querySelector('#suggestion-end').value = times[1];
+    }
+    await refreshChat(); chatTimer = setInterval(refreshChat, 5000);
+}
+function toggleSuggestionForm(force) {
+    const form = document.querySelector('#suggestion-form');
+    if (form) form.style.display = force === undefined ? (form.style.display === 'none' ? 'block' : 'none') : (force ? 'block' : 'none');
+}
+async function sendSuggestion() {
+    const room = document.querySelector('#suggestion-room').value, date = document.querySelector('#suggestion-date').value, start = document.querySelector('#suggestion-start').value, end = document.querySelector('#suggestion-end').value;
+    if (!room || !date || !start || !end) return toast('Choose a room, date, start time, and end time');
+    try {
+        const response = await fetch(`/api/reservations/${encodeURIComponent(chatReservationId)}/suggestion`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room, date, start, end }) }), data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not send schedule proposal');
+        toggleSuggestionForm(false);
+        await refreshChat();
+        toast('Alternative schedule sent to requester');
+    } catch (e) { toast(e.message || 'Could not send schedule proposal'); }
+}
+async function sendChat() {
+    const input = document.querySelector('#chat-input'), message = input?.value.trim();
+    if (!message) return toast('Write a message first');
+    try {
+        const response = await fetch(`/api/reservations/${encodeURIComponent(chatReservationId)}/messages`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message }) }), data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not send message');
+        input.value = ''; await refreshChat();
+    } catch (e) { toast(e.message || 'Could not send message'); }
+}
+async function deleteChatMessage(id) {
+    if (!confirm('Delete this message?')) return;
+    try {
+        const response = await fetch(`/api/reservations/${encodeURIComponent(chatReservationId)}/messages/${id}`, { method: 'DELETE' }), data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not delete message');
+        await refreshChat();
+    } catch (e) { toast(e.message || 'Could not delete message'); }
+}
+async function clearChat() {
+    if (!confirm('Delete every message in this reservation conversation?')) return;
+    try {
+        const response = await fetch(`/api/reservations/${encodeURIComponent(chatReservationId)}/messages`, { method: 'DELETE' }), data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not clear chat');
+        await refreshChat();
+        toast('Conversation cleared');
+    } catch (e) { toast(e.message || 'Could not clear chat'); }
+}
+function addUser() { openModal('Add user', `<div class="fields"><div class="field wide"><label>Full name</label><input id="name" placeholder="Full name"></div><div class="field wide"><label>Role</label><select id="role"><option>Student President</option><option>Professor / Adviser</option></select></div><div class="field wide"><label>Section / group</label><input id="user-section" placeholder="e.g. DIT 3-7"></div><div class="field wide"><label>Login email</label><input id="user-email" type="email" placeholder="name@school.edu"></div><div class="field wide"><label>Temporary password (at least 12 characters)</label><input id="user-password" type="password" minlength="12"></div><div class="field wide"><label>RFID card UID (optional)</label><input id="card" placeholder="e.g. 04:A1:BC:22"></div></div>`, 'saveUser()'); }
+async function saveUser() { let name = document.querySelector('#name').value.trim(), email = document.querySelector('#user-email').value.trim(), password = document.querySelector('#user-password').value, c = document.querySelector('#card').value.trim(), section = document.querySelector('#user-section').value.trim(); if (!name || !email || password.length < 12)
+    return toast('Enter a name, email, and password of at least 12 characters'); try {
+    let response = await fetch('/api/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, password, role: document.querySelector('#role').value, card: c, section }) }), result = await response.json();
+    if (!response.ok)
+        throw new Error(result.error);
+    users.push({ id: result.id, name, email, role: document.querySelector('#role').value, card: c || 'Not assigned', section, status: c ? 'Active' : 'Pending card', loginReady: true });
+    persist();
+    closeAdminModal();
+    show('users', document.querySelectorAll('.nav button')[1]);
+    toast('User login created');
+}
+catch (e) {
+    toast(e.message || 'Could not create user');
+} }
+async function setSection(i) { const section = prompt('Enter the cardholder section or group:', users[i].section || ''); if (section === null) return; try { const response = await fetch(`/api/users/${users[i].id}/section`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ section }) }), data = await response.json(); if (!response.ok) throw new Error(data.error || 'Could not update section'); users[i].section = data.section; persist(); show('users', document.querySelectorAll('.nav button')[1]); toast('Section updated'); } catch (e) { toast(e.message || 'Could not update section'); } }
+function card(i) { let v = prompt('Enter the RFID card UID:', users[i].card === 'Not assigned' ? '' : users[i].card); if (v === null)
+    return; users[i].card = v.trim() || 'Not assigned'; users[i].status = users[i].card === 'Not assigned' ? 'Pending card' : 'Active'; persist(); show('users', document.querySelectorAll('.nav button')[1]); toast('Card record updated'); }
+async function removeAccount(i) { const user = users[i]; if (!user)
+    return; if (!confirm(`Remove ${user.name}'s account? They will lose access. Past reservation and access records will remain.`))
+    return; try {
+    const response = await fetch('/api/users/' + user.id, { method: 'DELETE' }), data = await response.json();
+    if (!response.ok)
+        throw new Error(data.error || 'Could not remove account');
+    users.splice(i, 1);
+    show('users', document.querySelectorAll('.nav button')[1]);
+    toast('Account removed');
+}
+catch (e) {
+    toast(e.message || 'Could not remove account');
+} }
+async function credentials(i) { let email = prompt('Account email:', users[i].email || ''); if (email === null)
+    return; let password = prompt('Set a new password (at least 12 characters):'); if (password === null)
+    return; if (password.length < 12)
+    return toast('Password must be at least 12 characters'); try {
+    let r = await fetch('/api/users/' + users[i].id + '/credentials', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) }), d = await r.json();
+    if (!r.ok)
+        throw new Error(d.error);
+    users[i].email = email;
+    users[i].loginReady = true;
+    show('users', document.querySelectorAll('.nav button')[1]);
+    toast('Login details updated');
+}
+catch (e) {
+    toast(e.message || 'Could not update login');
+} }
+function addRoom() { openModal('Add classroom', `<div class="fields"><div class="field wide"><label>Room name</label><input id="rname" placeholder="e.g. ITECH 305"></div><div class="field"><label>Type</label><select id="rtype"><option>Public room</option><option>Restricted lab</option><option>Restricted room</option></select></div><div class="field"><label>Capacity</label><input id="capacity" type="number" value="30"></div><div class="field wide"><label>Floor</label><input id="floor" placeholder="e.g. 3rd Floor"></div></div>`, 'saveRoom()'); }
+function saveRoom() { let name = document.querySelector('#rname').value.trim(); if (!name)
+    return toast('Enter a room name'); rooms.push({ id: name, type: document.querySelector('#rtype').value, capacity: +document.querySelector('#capacity').value || 30, floor: document.querySelector('#floor').value || 'Floor not set', status: 'Available' }); persist(); closeAdminModal(); show('rooms', document.querySelectorAll('.nav button')[2]); toast('Classroom added'); }
+function cycle(i) { let options = ['Available', 'Occupied', 'Reserved']; let current = options.indexOf(rooms[i].status); rooms[i].status = options[(current + 1) % options.length]; persist(); show('rooms', document.querySelectorAll('.nav button')[2]); toast('Classroom status updated'); }
+async function loadNotifications() {
+    try {
+        const response = await fetch('/api/notifications');
+        const data = await response.json();
+        if (!response.ok) return;
+        notificationItems = data.notifications || [];
+        const badge = document.querySelector('#notification-count');
+        badge.textContent = data.unreadCount ? String(data.unreadCount) : '';
+        badge.hidden = !data.unreadCount;
+        if (!document.querySelector('#notification-panel').hidden) renderNotifications();
+    } catch (e) { /* Keep the admin workspace usable if notifications are temporarily unavailable. */ }
+}
+function renderNotifications() {
+    const list = document.querySelector('#notification-list');
+    list.replaceChildren();
+    if (!notificationItems.length) {
+        const empty = document.createElement('div'); empty.className = 'notification-empty'; empty.textContent = 'No notifications yet.'; list.append(empty); return;
+    }
+    for (const item of notificationItems) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = `notification-item${item.readAt ? '' : ' unread'}`;
+        const title = document.createElement('b'); title.textContent = item.title;
+        const message = document.createElement('p'); message.textContent = item.message;
+        const time = document.createElement('small'); time.textContent = new Date(item.createdAt).toLocaleString();
+        button.append(title, message, time); button.addEventListener('click', () => openNotification(item)); list.append(button);
+    }
+}
+function toggleNotifications() {
+    const panel = document.querySelector('#notification-panel'); panel.hidden = !panel.hidden;
+    if (!panel.hidden) { renderNotifications(); loadNotifications(); }
+}
+async function markAllNotificationsRead() {
+    await fetch('/api/notifications/read-all', { method: 'POST' }); await loadNotifications();
+}
+async function openNotification(item) {
+    if (!item.readAt) await fetch(`/api/notifications/${item.id}/read`, { method: 'PATCH' });
+    document.querySelector('#notification-panel').hidden = true; await loadNotifications();
+    if (item.reservationId) { show('reservations', document.querySelectorAll('.nav button')[3]); openChat(item.reservationId); }
+}
+fetch('/api/auth/status').then(r => r.json()).then(auth => { if (!auth.authenticated) {
+    location.replace('/login.html?next=admin');
+    return;
+} document.querySelector('#admin-email').textContent = auth.email; return fetch('/api/state'); }).then(r => r ? r.json() : null).then(data => { if (!data)
+    return; users = data.people || users; rooms = data.rooms || rooms; requests = data.requests || []; logs = data.logs || []; show('overview', document.querySelector('.nav button')); loadNotifications(); notificationTimer = setInterval(loadNotifications, 15000); }).catch(() => { show('overview', document.querySelector('.nav button')); toast('Database unavailable. Start the local RoomTrack server'); });
+function signOut() { fetch('/api/auth/logout', { method: 'POST' }).finally(() => location.replace('/login.html')); }
+</script></body>
+</html>
+
