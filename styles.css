@@ -1,18 +1,18 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root {
-  --navy:#101b35;
-  --navy2:#172746;
-  --blue:#4268f5;
-  --cyan:#47c7cb;
-  --ink:#18233d;
-  --muted:#78839a;
-  --line:#e7eaf1;
-  --paper:#f5f7fb;
+  --navy:#4a000f;
+  --navy2:#4a000f;
+  --blue:#7a0019;
+  --cyan:#f5b800;
+  --ink:#2b1a1e;
+  --muted:#7a6b6f;
+  --line:#ece3e0;
+  --paper:#faf6f2;
   --white:#fff;
   --green:#23976e;
   --amber:#bd7b17;
   --red:#c95259;
-  --shadow:0 10px 30px #1424490b
+  --shadow:0 10px 30px #4a000f0d
 }
 * {
   box-sizing:border-box
@@ -53,7 +53,7 @@ button {
 .brand-icon {
   width:39px;
   height:39px;
-  background:linear-gradient(145deg,#53d1d3,#5476ff);
+  background:#7a0019;box-shadow:0 0 0 2px #f5b800;
   border-radius:12px;
   display:grid;
   place-items:center;
@@ -72,7 +72,7 @@ button {
 }
 .brand-name small {
   display:block;
-  color:#93a4c5;
+  color:#e0b9a8;
   font:500 10px 'DM Sans';
   letter-spacing:1.7px;
   text-transform:uppercase;
@@ -80,7 +80,7 @@ button {
 }
 .nav-label {
   font-size:10px;
-  color:#7282a4;
+  color:#c99a8a;
   letter-spacing:1.4px;
   font-weight:700;
   padding:8px 12px 10px;
@@ -94,7 +94,7 @@ button {
   background:transparent;
   border:0;
   border-radius:9px;
-  color:#aeb9d0;
+  color:#ecd0c6;
   text-align:left;
   padding:11px 12px;
   display:flex;
@@ -104,11 +104,11 @@ button {
   font-weight:600
 }
 .nav button:hover,.nav button.active {
-  background:#ffffff12;
+  background:#ffffff14;
   color:white
 }
 .nav button.active {
-  box-shadow:inset 3px 0 #58d2d0
+  box-shadow:inset 3px 0 #f5b800
 }
 .ico {
   width:20px;
@@ -117,15 +117,15 @@ button {
 }
 .side-bottom {
   margin-top:auto;
-  border-top:1px solid #ffffff17;
+  border-top:1px solid #ffffff1a;
   padding:17px 8px 0;
-  color:#8e9cba;
+  color:#d6aa9a;
   font-size:11px;
   line-height:1.6
 }
 .side-bottom b {
   display:block;
-  color:#dce5f5;
+  color:#fff4e0;
   font-size:12px
 }
 .main {
@@ -162,12 +162,12 @@ button {
 .notification-wrap { position:relative; z-index:8 }
 .notification-button { position:relative; width:38px; height:38px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); font-size:17px }
 .notification-badge { position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:10px; background:#d83246; color:#fff; font-size:9px; font-weight:700; line-height:17px }
-.notification-panel { position:absolute; z-index:30; right:0; top:calc(100% + 9px); width:min(340px,90vw); background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 14px 38px #14244924; overflow:hidden }
+.notification-panel { position:absolute; z-index:30; right:0; top:calc(100% + 9px); width:min(340px,90vw); background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 14px 38px #4a000f24; overflow:hidden }
 .notification-head { display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:1px solid var(--line); font-size:12px }
 .notification-head button { border:0; background:none; color:var(--blue); font-size:10px; cursor:pointer }
 .notification-list { max-height:360px; overflow:auto }
 .notification-item { display:block; width:100%; text-align:left; padding:11px 12px; border:0; border-bottom:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer }
-.notification-item:hover,.notification-item.unread { background:#f0f4ff }
+.notification-item:hover,.notification-item.unread { background:#fdf6e3 }
 .notification-item b { display:block; font-size:11px }
 .notification-item p { font-size:10px; line-height:1.45; margin:4px 0; color:var(--muted) }
 .notification-item small { font-size:9px; color:var(--muted) }
@@ -191,8 +191,8 @@ button {
 .avatar {
   width:34px;
   height:34px;
-  background:#e8edff;
-  color:#4563dc;
+  background:#f8e6ea;
+  color:#7a0019;
   display:grid;
   place-items:center;
   border-radius:50%;
@@ -236,10 +236,10 @@ button {
   padding:11px 16px;
   font-size:12px;
   font-weight:700;
-  box-shadow:0 5px 12px #4268f52e
+  box-shadow:0 5px 12px #7a00192e
 }
 .primary:hover {
-  background:#3257e8
+  background:#5f0013
 }
 .secondary {
   border:1px solid var(--line);
@@ -260,7 +260,7 @@ button {
 }
 .card {
   background:white;
-  border:1px solid #edf0f5;
+  border:1px solid #efe7e4;
   border-radius:13px;
   box-shadow:var(--shadow)
 }
@@ -281,8 +281,8 @@ button {
   border-radius:9px;
   display:grid;
   place-items:center;
-  background:#eef1ff;
-  color:#4d69e8;
+  background:#fbeef0;
+  color:#7a0019;
   font-size:15px
 }
 .stat-num {
@@ -292,7 +292,7 @@ button {
 }
 .stat-note {
   font-size:10px;
-  color:#929bad;
+  color:#968a8d;
   margin-top:3px
 }
 .dashboard-grid {
@@ -344,7 +344,7 @@ button {
   width:38px;
   height:38px;
   border-radius:10px;
-  background:#f1f4ff;
+  background:#fbeef0;
   display:grid;
   place-items:center;
   font-size:17px
@@ -374,8 +374,8 @@ button {
   background:#fff3dd
 }
 .reserved {
-  color:#5964cb;
-  background:#edf0ff
+  color:#7a0019;
+  background:#f8e6ea
 }
 .pending {
   color:var(--amber);
@@ -408,7 +408,7 @@ button {
   background:var(--cyan);
   border-radius:50%;
   margin:5px 0 0 2px;
-  box-shadow:0 0 0 4px #e9f9f9;
+  box-shadow:0 0 0 4px #fff0c2;
   flex:none
 }
 .activity-title {
@@ -449,8 +449,8 @@ button {
   outline:none
 }
 .search:focus,input:focus,select:focus,textarea:focus {
-  border-color:#91a4fa!important;
-  box-shadow:0 0 0 3px #4268f51b;
+  border-color:#c28788!important;
+  box-shadow:0 0 0 3px #7a001922;
   outline:none
 }
 .filter {
@@ -459,7 +459,7 @@ button {
   background:white;
   border:1px solid var(--line);
   border-radius:8px;
-  color:#566078;
+  color:#5e4d52;
   font-size:11px
 }
 .table-wrap {
@@ -474,7 +474,7 @@ button {
   text-align:left;
   font-size:9px;
   letter-spacing:.7px;
-  color:#8c96a9;
+  color:#8f8185;
   text-transform:uppercase;
   padding:12px;
   border-bottom:1px solid var(--line);
@@ -498,8 +498,8 @@ button {
 .mini-avatar {
   width:27px;
   height:27px;
-  background:#f0f2ff;
-  color:#5368dc;
+  background:#f8e6ea;
+  color:#7a0019;
   border-radius:50%;
   display:grid;
   place-items:center;
@@ -517,7 +517,7 @@ button {
   padding:6px 9px;
   font-size:10px;
   font-weight:700;
-  color:#536079
+  color:#5e4d52
 }
 .tiny.good {
   color:var(--green);
@@ -571,7 +571,7 @@ button {
 .field label {
   font-size:10px;
   font-weight:700;
-  color:#566078
+  color:#5e4d52
 }
 .field input,.field select,.field textarea {
   width:100%;
@@ -591,7 +591,7 @@ button {
 .modal-backdrop {
   position:fixed;
   inset:0;
-  background:#0c1831a3;
+  background:#2a0008a3;
   z-index:10;
   display:grid;
   place-items:center;
@@ -602,7 +602,7 @@ button {
   border-radius:15px;
   width:min(500px,100%);
   padding:22px;
-  box-shadow:0 20px 80px #08132c55
+  box-shadow:0 20px 80px #2a000855
 }
 .modal-head {
   display:flex;
@@ -621,7 +621,7 @@ button {
   height:30px;
   width:30px;
   font-size:17px;
-  color:#68738a
+  color:#7a6b6f
 }
 .modal-actions {
   display:flex;
@@ -651,7 +651,7 @@ button {
   margin-bottom:14px;
   border:1px solid var(--line);
   border-radius:10px;
-  background:#f8f9fc
+  background:#fcf9f6
 }
 .chat-bubble {
   max-width:86%;
@@ -661,7 +661,7 @@ button {
 }
 .chat-self {
   align-self:flex-end;
-  background:#e9efff
+  background:#f8e6ea
 }
 .chat-other {
   align-self:flex-start;
@@ -709,7 +709,7 @@ button {
 .suggestion-card p {
   margin:6px 0 0;
   font-size:11px;
-  color:#566078
+  color:#5e4d52
 }
 .suggestion-card .suggestion-status {
   font-size:10px;
@@ -728,11 +728,11 @@ button {
   padding:30px
 }
 .notice {
-  border:1px solid #dfe7ff;
-  background:#f5f7ff;
+  border:1px solid #f0e0b8;
+  background:#fdf6e3;
   padding:12px 14px;
   border-radius:9px;
-  color:#52618b;
+  color:#6b5b5f;
   font-size:10px;
   line-height:1.5;
   margin-bottom:16px
@@ -742,12 +742,12 @@ button {
   bottom:22px;
   right:25px;
   z-index:20;
-  background:#172746;
+  background:#4a000f;
   color:white;
   padding:12px 16px;
   border-radius:9px;
   font-size:12px;
-  box-shadow:0 10px 30px #17274642;
+  box-shadow:0 10px 30px #4a000f42;
   animation:slide .2s ease
 }
 @keyframes slide {
@@ -800,7 +800,7 @@ button {
     padding:12px 0
   }
   .nav button.active {
-    box-shadow:inset 3px 0 #58d2d0
+    box-shadow:inset 3px 0 #f5b800
   }
   .main {
     margin-left:66px;

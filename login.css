@@ -8,9 +8,9 @@ body {
   display:grid;
   place-items:center;
   padding:22px;
-  background:radial-gradient(ellipse at 16% 14%,#c0dcff 0,transparent 34%),radial-gradient(ellipse at 88% 82%,#e7b2aa 0,transparent 31%),linear-gradient(135deg,#dae4ee,#bdc9d2 53%,#d6d5d6);
+  background:radial-gradient(ellipse at 16% 14%,#f7d77a 0,transparent 36%),radial-gradient(ellipse at 88% 82%,#c9606f 0,transparent 33%),linear-gradient(135deg,#f6ebe4,#ead3cd 53%,#e8dcd2);
   font-family:'DM Sans',sans-serif;
-  color:#1b2a40
+  color:#3b0a14
 }
 .card {
   width:min(480px,100%);
@@ -49,12 +49,13 @@ body {
   border-radius:8px;
   color:white;
   font:600 17px 'DM Sans';
-  background:#087bf1;
-  box-shadow:0 5px 13px #087bf12b
+  background:#7a0019;
+  box-shadow:0 5px 13px #7a00192b
 }
 .dest.admin {
-  background:#d83246;
-  box-shadow:0 5px 13px #d8324628
+  background:#f5b800;
+  color:#4a000f;
+  box-shadow:0 5px 13px #f5b80055
 }
 .dest:hover {
   filter:brightness(.96);
@@ -69,7 +70,7 @@ body {
 .fine button {
   border:0;
   background:none;
-  color:#087bf1;
+  color:#7a0019;
   font:700 12px 'DM Sans';
   padding:0;
   text-decoration:underline;
@@ -83,7 +84,7 @@ body {
   color:#687384
 }
 .legal a {
-  color:#1675d1;
+  color:#7a0019;
   text-decoration:none
 }
 .form {
@@ -122,7 +123,7 @@ body {
 }
 .field input:focus,.field select:focus {
   outline:none;
-  border-color:#6f98f5;
+  border-color:#c28788;
   box-shadow:0 0 0 3px #4d7ce21c
 }
 .submit {
@@ -131,20 +132,21 @@ body {
   border:0;
   border-radius:7px;
   color:#fff;
-  background:#4268f5;
+  background:#7a0019;
   font-size:12px;
   font-weight:700;
   cursor:pointer
 }
 .submit.admin {
-  background:#d83246
+  background:#f5b800;
+  color:#4a000f
 }
 .back {
   border:0;
   background:none;
   display:block;
   margin:15px auto 0;
-  color:#225f9b;
+  color:#7a0019;
   font-size:11px;
   font-weight:700;
   cursor:pointer
