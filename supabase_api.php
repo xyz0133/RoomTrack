@@ -32,7 +32,9 @@ function sb_call(string $url, string $method = 'GET', ?array $body = null, ?stri
         $raw = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
+        // PHP 8.0+ releases the cURL handle automatically. Calling curl_close()
+        // on newer Vercel PHP runtimes emits a deprecation warning into output,
+        // which would corrupt this endpoint's JSON response.
         if ($raw === false) throw new RuntimeException('Could not reach Supabase: ' . $error);
     } else {
         $context = stream_context_create(['http'=>['method'=>$method,'header'=>implode("\r\n",$headers),'content'=>$payload ?? '', 'timeout'=>20, 'ignore_errors'=>true]]);
