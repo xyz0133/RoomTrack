@@ -1,19 +1,22 @@
-﻿# RoomTrack prototype
+# RoomTrack
 
-RoomTrack stores people, login credentials, RFID card UIDs, classrooms, reservations, and access logs in a local SQLite database.
+RoomTrack uses a PHP API and a MySQL/MariaDB database. Use XAMPP and phpMyAdmin for local development. The Admin and Laboratory Head web console uses the existing HTML, CSS, and JavaScript screens; student and professor accounts remain available for the phone app API.
 
-## Start RoomTrack
+## First-time setup
 
-Double-click `start-roomtrack.bat`, or run `\.\start-roomtrack.bat` in PowerShell from this folder. When the terminal says the server is running, visit `http://127.0.0.1:4173`.
+1. Open the XAMPP Control Panel and start **MySQL**.
+2. Open phpMyAdmin at `http://localhost/phpmyadmin`.
+3. Import `schema.sql`. It creates the `roomtrack` database and its tables.
+4. If your MySQL username or password differs from the XAMPP defaults, update the values at the top of `config.php`.
+5. To keep your current local data, open PowerShell in this folder and run `C:\xampp\php\php.exe migrate_sqlite.php`. Type `MIGRATE` when prompted. This copies accounts, rooms, schedules, reservations, messages, and notifications from `data/roomtrack.sqlite`. It leaves the SQLite file untouched.
+6. Double-click `start-roomtrack.bat`. Keep its window open and open the address it prints.
 
-## Sign in and review reservations
+The migration resets existing passwords because the old Node server used a password format PHP cannot verify. On first sign-in, create a new Department Chair password. Then use **Users & accounts → Login details** to set new passwords for Laboratory Head and phone-app accounts.
 
-The welcome page offers **Student** and **Admin** destinations, plus a **Professor or Adviser** sign-in link. First-time Admin setup creates the admin email and password. Admin sign-in opens the separate admin console.
+For later runs, start MySQL in XAMPP and double-click `start-roomtrack.bat` again.
 
-Administrators register student and professor accounts in the console. Each account uses an email and a password of at least 12 characters. For seeded demo people, use **People & RFID cards → Login details** to assign credentials.
+## Database settings
 
-Student and Professor/Adviser users can submit restricted-room requests. Only an administrator can approve or decline them in **Reservations** in the admin console. User pages show request status without decision buttons.
+`config.php` defaults to the usual local XAMPP setup: MySQL at `127.0.0.1`, database `roomtrack`, user `root`, and an empty password. Change these settings if your XAMPP account uses a password.
 
-The launcher uses the Node.js runtime bundled with this Codex setup, so Node does not need to be on your PATH. SQLite data is created in `data/roomtrack.sqlite`. Use the local server rather than opening the HTML files directly.
-
-This prototype is bound to this computer. Use demo data until full deployment security, account recovery, and institutional approval are in place. Starter RFID UIDs are demo values; replace them with card UIDs read from your actual reader during hardware integration.
+This local setup is intended for development. Before publishing it, configure production database credentials, HTTPS, and access controls.

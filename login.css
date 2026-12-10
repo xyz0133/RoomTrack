@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 * {
   box-sizing:border-box
 }
@@ -8,7 +8,7 @@ body {
   display:grid;
   place-items:center;
   padding:22px;
-  background:radial-gradient(ellipse at 16% 14%,#c0dcff 0,transparent 34%),radial-gradient(ellipse at 88% 82%,#e7b2aa 0,transparent 31%),linear-gradient(135deg,#dae4ee,#bdc9d2 53%,#d6d5d6);
+  background:radial-gradient(ellipse at 16% 14%,#f5e6c6 0,transparent 34%),radial-gradient(ellipse at 88% 82%,#ead3d5 0,transparent 31%),linear-gradient(135deg,#f8f1e7,#eadfe0 53%,#e4d8d4);
   font-family:'DM Sans',sans-serif;
   color:#1b2a40
 }
@@ -49,12 +49,16 @@ body {
   border-radius:8px;
   color:white;
   font:600 17px 'DM Sans';
-  background:#087bf1;
-  box-shadow:0 5px 13px #087bf12b
+  background:#870021;
+  box-shadow:0 5px 13px #8700212b
 }
 .dest.admin {
-  background:#d83246;
-  box-shadow:0 5px 13px #d8324628
+  background:#71001b;
+  box-shadow:0 5px 13px #71001b28
+}
+.dest.lab-head {
+  background:#a36b00;
+  box-shadow:0 5px 13px #a36b0028
 }
 .dest:hover {
   filter:brightness(.96);
@@ -69,7 +73,7 @@ body {
 .fine button {
   border:0;
   background:none;
-  color:#087bf1;
+  color:#870021;
   font:700 12px 'DM Sans';
   padding:0;
   text-decoration:underline;
@@ -83,8 +87,18 @@ body {
   color:#687384
 }
 .legal a {
-  color:#1675d1;
+  color:#870021;
   text-decoration:none
+}
+.mobile-note {
+  margin:16px 0 0;
+  padding:10px 12px;
+  border:1px solid #e8d5a8;
+  border-radius:8px;
+  background:#fff8e8;
+  color:#765400;
+  font-size:11px;
+  line-height:1.5
 }
 .form {
   text-align:left;
@@ -122,8 +136,8 @@ body {
 }
 .field input:focus,.field select:focus {
   outline:none;
-  border-color:#6f98f5;
-  box-shadow:0 0 0 3px #4d7ce21c
+  border-color:#d6a21b;
+  box-shadow:0 0 0 3px #d6a21b28
 }
 .submit {
   width:100%;
@@ -131,20 +145,20 @@ body {
   border:0;
   border-radius:7px;
   color:#fff;
-  background:#4268f5;
+  background:#870021;
   font-size:12px;
   font-weight:700;
   cursor:pointer
 }
 .submit.admin {
-  background:#d83246
+  background:#71001b
 }
 .back {
   border:0;
   background:none;
   display:block;
   margin:15px auto 0;
-  color:#225f9b;
+  color:#870021;
   font-size:11px;
   font-weight:700;
   cursor:pointer

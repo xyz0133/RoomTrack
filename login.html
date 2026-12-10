@@ -10,15 +10,13 @@
         <h1 class="hello">
           Hi, RoomTrack user!
         </h1>
-        <p class="hint">
-          ↓ Please choose your destination.
-        </p>
+        <p class="hint">Sign in to the RoomTrack web console.</p>
         <div class="destinations">
-          <button class="dest" onclick="choose('Student')">
-            Student/Professor
+          <button class="dest lab-head" onclick="choose('Lab Head')">
+            Laboratory Head
           </button>
           <button class="dest admin" onclick="choose('Admin')">
-            Admin
+            Department Chair
           </button>
         </div>
         <div class="legal">
@@ -37,9 +35,6 @@
         <form id="form">
           <div class="field">
             <label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="name@school.edu" required>
-          </div>
-          <div class="field hidden" id="role-wrap">
-            <label for="role-choice">Account type</label><select id="role-choice"><option value="Student">Student President</option><option value="Professor">Professor / Adviser</option></select>
           </div>
           <div class="field">
             <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
@@ -76,7 +71,6 @@ async function choose(destination) {
     $('login').classList.remove('hidden');
     $('error').style.display = 'none';
     $('submit').classList.toggle('admin', destination === 'Admin');
-    $('role-wrap').classList.toggle('hidden', destination !== 'Student');
     $('confirm-wrap').classList.add('hidden');
     $('confirm').required = false;
     $('password').minLength = 0;
@@ -84,18 +78,17 @@ async function choose(destination) {
         let status = await fetch('/api/auth/status').then(r => r.json());
         if (destination === 'Admin') {
             setup = status.setupRequired;
-            $('form-title').textContent = setup ? 'Create Admin Account' : 'Admin Login';
-            $('form-hint').textContent = setup ? 'First-time setup: create the administrator email and password. Use at least 12 characters.' : 'Sign in with the administrator account to open the admin console.';
+            $('form-title').textContent = setup ? 'Create Department Chair Account' : 'Department Chair Login';
+            $('form-hint').textContent = setup ? 'First-time setup: create the department chair email and password. Use at least 12 characters.' : 'Sign in with the department chair account to open the management console.';
             $('confirm-wrap').classList.toggle('hidden', !setup);
             $('confirm').required = setup;
             $('password').minLength = setup ? 12 : 0;
             $('password').placeholder = setup ? 'At least 12 characters' : 'Password';
-            $('submit').textContent = setup ? 'Create admin account' : 'Go to admin console';
-        }
-        else {
+            $('submit').textContent = setup ? 'Create account' : 'Continue to RoomTrack';
+        } else if (destination === 'Lab Head') {
             setup = false;
-            $('form-title').textContent = 'Student/Professor Login';
-            $('form-hint').textContent = 'Choose Student President or Professor / Adviser, then enter your assigned login details.';
+            $('form-title').textContent = 'Laboratory Head Login';
+            $('form-hint').textContent = 'Sign in with the Laboratory Head account provided by the Department Chair.';
             $('submit').textContent = 'Continue to RoomTrack';
         }
     }
@@ -113,21 +106,22 @@ $('form').addEventListener('submit', async (event) => {
         return error('Choose a password with at least 12 characters.');
     $('submit').disabled = true;
     try {
-        let endpoint = setup ? '/api/auth/setup' : mode === 'Admin' ? '/api/auth/login' : '/api/auth/user-login';
+        let endpoint = setup ? '/api/auth/setup' : mode === 'Admin' ? '/api/auth/login' : '/api/auth/lab-head-login';
         let payload = {
             email: $('email').value.trim(), password
         };
-        if (!setup && mode !== 'Admin')
-            payload.role = document.getElementById('role-choice').value;
         let response = await fetch(endpoint, {
             method: 'POST', headers: {
                 'content-type': 'application/json'
             },
             body: JSON.stringify(payload)
-        }), data = await response.json();
+        });
+        if (response.status === 404)
+            throw new Error('RoomTrack API not found. Close the old preview, restart RoomTrack with start-roomtrack.bat, and open the exact address printed by the server.');
+        let data = await response.json();
         if (!response.ok)
             throw new Error(data.error || 'Sign in failed.');
-        location.replace(mode === 'Admin' ? '/admin.html' : '/index.html');
+        location.replace('/admin.html');
     }
     catch (e) {
         error(e.message);
@@ -135,8 +129,8 @@ $('form').addEventListener('submit', async (event) => {
     }
 });
 fetch('/api/auth/status').then(r => r.json()).then(s => {
-    if (s.authenticated)
-        location.replace(s.isAdmin ? '/admin.html' : '/index.html');
+    if (s.authenticated && (s.isAdmin || s.role === 'Lab Head'))
+        location.replace('/admin.html');
 }).catch(() => {
 });
 </script></body>
