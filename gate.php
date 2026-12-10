@@ -2,7 +2,10 @@
 declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 session_name('roomtrack_sid');
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_set_cookie_params(['lifetime' => 28800, 'path' => '/', 'httponly' => true, 'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'), 'samesite' => 'Strict']);
+    session_start();
+}
 $isManager = ($_SESSION['kind'] ?? '') === 'admin' || (($_SESSION['kind'] ?? '') === 'user' && ($_SESSION['role'] ?? '') === 'Lab Head');
 $requested = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if ($requested === '/admin.html') {

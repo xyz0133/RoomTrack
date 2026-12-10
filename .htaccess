@@ -1,8 +1,14 @@
 Options -Indexes
 RewriteEngine On
 
+# Keep deployment secrets, database backups, and local logs out of public URLs.
+RewriteRule ^(?:config\.local\.php|schema(?:_hosting)?\.sql|migrate_sqlite\.php|roomtrack-server.*\.log|data(?:/|$)) - [F,L,NC]
+
 # Keep the API routes on the same origin as the RoomTrack pages.
 RewriteRule ^api(?:/.*)?$ api.php [QSA,L]
+
+# Protect the admin console on Apache hosts, as the local PHP router does.
+RewriteRule ^admin\.html$ gate.php [QSA,L]
 
 # Send direct visits to the old user web page to the web-console sign-in.
 RewriteRule ^index\.html$ login.html?mobile=1 [R=302,L]
