@@ -118,7 +118,9 @@ $('form').addEventListener('submit', async (event) => {
         });
         if (response.status === 404)
             throw new Error('RoomTrack API not found. The deployment needs the latest API routing; contact the site administrator.');
-        let data = await response.json();
+        let raw = await response.text(), data;
+        try { data = JSON.parse(raw); }
+        catch (_) { throw new Error(`RoomTrack API returned a server error (HTTP ${response.status}). Check the deployment's Runtime Logs.`); }
         if (!response.ok)
             throw new Error(data.error || 'Sign in failed.');
         location.replace('/admin.html');

@@ -24,14 +24,27 @@ function sb_call(string $url, string $method = 'GET', ?array $body = null, ?stri
     if ($jwt) $headers[] = 'Authorization: Bearer ' . $jwt;
     if ($body !== null) $headers[] = 'Content-Type: application/json';
     foreach ($extra as $header) $headers[] = $header;
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $headers, CURLOPT_TIMEOUT => 20]);
-    if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
-    $raw = curl_exec($ch);
-    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    $error = curl_error($ch);
-    curl_close($ch);
-    if ($raw === false) throw new RuntimeException('Could not reach Supabase: ' . $error);
+    $payload = $body !== null ? json_encode($body, JSON_UNESCAPED_UNICODE) : null;
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $headers, CURLOPT_TIMEOUT => 20]);
+        if ($payload !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $error = curl_error($ch);
+        curl_close($ch);
+        if ($raw === false) throw new RuntimeException('Could not reach Supabase: ' . $error);
+    } else {
+        $context = stream_context_create(['http'=>['method'=>$method,'header'=>implode("\r\n",$headers),'content'=>$payload ?? '', 'timeout'=>20, 'ignore_errors'=>true]]);
+        $raw = @file_get_contents($url, false, $context);
+        $responseHeaders = $http_response_header ?? [];
+        $statusLine = (string)($responseHeaders[0] ?? '');
+        $code = preg_match('/\s(\d{3})(?:\s|$)/', $statusLine, $match) ? (int)$match[1] : 0;
+        if ($raw === false) {
+            $lastError = error_get_last();
+            throw new RuntimeException('Could not reach Supabase: ' . ($lastError['message'] ?? 'HTTP request failed.'));
+        }
+    }
     $decoded = json_decode($raw, true);
     return ['status' => $code, 'data' => $decoded, 'raw' => $raw];
 }
