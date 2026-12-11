@@ -8,14 +8,14 @@ body {
   display:grid;
   place-items:center;
   padding:22px;
-  background:radial-gradient(ellipse at 16% 14%,#f5e6c6 0,transparent 34%),radial-gradient(ellipse at 88% 82%,#ead3d5 0,transparent 31%),linear-gradient(135deg,#f8f1e7,#eadfe0 53%,#e4d8d4);
+  background:#79001A url('roomtrack-background-image.png') center / cover fixed no-repeat;
   font-family:'DM Sans',sans-serif;
   color:#1b2a40
 }
 .card {
   width:min(480px,100%);
   padding:32px 30px 27px;
-  background:#ffffffa8;
+  background:#FFFAF3f2;
   backdrop-filter:blur(17px);
   border:1px solid #ffffff8c;
   border-radius:20px;
@@ -24,10 +24,11 @@ body {
 }
 .brand-logo {
   display:block;
-  width:min(100%,360px);
-  height:auto;
+  width:112px;
+  height:112px;
+  object-fit:cover;
   margin:0 auto 20px;
-  border-radius:8px
+  border-radius:20px
 }
 .hello {
   font:700 29px Manrope;
@@ -49,16 +50,16 @@ body {
   border-radius:8px;
   color:white;
   font:600 17px 'DM Sans';
-  background:#870021;
-  box-shadow:0 5px 13px #8700212b
+  background:#9A0027;
+  box-shadow:0 5px 13px #9A00272b
 }
 .dest.admin {
-  background:#71001b;
-  box-shadow:0 5px 13px #71001b28
+  background:#79001A;
+  box-shadow:0 5px 13px #79001A28
 }
 .dest.lab-head {
-  background:#a36b00;
-  box-shadow:0 5px 13px #a36b0028
+  background:#B47A00;
+  box-shadow:0 5px 13px #B47A0028
 }
 .dest:hover {
   filter:brightness(.96);
@@ -73,7 +74,7 @@ body {
 .fine button {
   border:0;
   background:none;
-  color:#870021;
+  color:#9A0027;
   font:700 12px 'DM Sans';
   padding:0;
   text-decoration:underline;
@@ -87,7 +88,7 @@ body {
   color:#687384
 }
 .legal a {
-  color:#870021;
+  color:#9A0027;
   text-decoration:none
 }
 .mobile-note {
@@ -145,20 +146,20 @@ body {
   border:0;
   border-radius:7px;
   color:#fff;
-  background:#870021;
+  background:#9A0027;
   font-size:12px;
   font-weight:700;
   cursor:pointer
 }
 .submit.admin {
-  background:#71001b
+  background:#79001A
 }
 .back {
   border:0;
   background:none;
   display:block;
   margin:15px auto 0;
-  color:#870021;
+  color:#9A0027;
   font-size:11px;
   font-weight:700;
   cursor:pointer

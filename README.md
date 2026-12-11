@@ -31,7 +31,17 @@ Free hosts may restrict third-party apps from calling a site's PHP API. Confirm 
 # Vercel + Supabase web deployment
 
 The XAMPP/local path continues to use the MySQL API. On Vercel, `api.php`
-switches to `supabase_api.php` and authenticates with Supabase Auth.
+switches to `supabase_api.php` and authenticates with Supabase Auth. The web
+console reads and updates the normalized tables used by the Android app
+(`profiles`, `rooms`, `schedules`, `reservations`, `room_keys`, and related
+tables). Do not deploy against the older `supabase/schema.sql` web prototype.
+
+For a new, empty Supabase project, first apply
+`RoomTrack-Android/sql/RoomTrack-schema-database.sql` from the supplied Android
+export. If the Android app already uses a project with data,
+do not rerun that setup script; run `supabase/android_web_addons.sql` only. It
+adds separate web inventory, announcement, and reservation conversation tables
+without replacing Android records. Review the SQL before running it.
 
 In the Vercel project settings, add these **Production** environment variables:
 
@@ -44,10 +54,11 @@ Mark `SUPABASE_SECRET_KEY` as a **Secret**. Never put it in HTML, JavaScript,
 Git, or the Kotlin app. The browser-safe publishable key is not a replacement
 for the server-only secret used by Supabase Auth's administrative endpoints.
 
-Before using reservation suggestions and chat controls, run
-`supabase/vercel_patch.sql` once in the Supabase SQL Editor. It adds only the
-permission-checked database functions and message-delete policies needed by
-those controls; it does not recreate or clear the RoomTrack tables.
+The browser console's room chat and equipment inventory require
+`supabase/android_web_addons.sql` to be applied to the Android database. The
+mobile app's Supabase project URL and publishable key must match the two Vercel
+variables above. Do not add the secret key to the Android app or any browser
+code.
 
 After adding or changing environment variables, redeploy the Vercel project.
 The Vercel PHP function uses the community `vercel-php` runtime; Vercel's
