@@ -1,13 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Vercel uses Supabase Auth and PostgREST instead of the local XAMPP/MySQL
-// database. The existing API remains the local development path.
-if (getenv('SUPABASE_URL') && getenv('SUPABASE_PUBLISHABLE_KEY')) {
-    require __DIR__ . '/supabase_api.php';
-    exit;
-}
-
 require_once __DIR__ . '/config.php';
 date_default_timezone_set('Asia/Manila');
 session_name('roomtrack_sid');
