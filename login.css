@@ -8,14 +8,14 @@ body {
   display:grid;
   place-items:center;
   padding:22px;
-  background:#79001A url('roomtrack-background-image.png') center / cover fixed no-repeat;
+  background:#fff;
   font-family:'DM Sans',sans-serif;
   color:#1b2a40
 }
 .card {
   width:min(480px,100%);
   padding:32px 30px 27px;
-  background:#FFFAF3f2;
+  background:#fff;
   backdrop-filter:blur(17px);
   border:1px solid #ffffff8c;
   border-radius:20px;
