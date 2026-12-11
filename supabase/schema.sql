@@ -138,9 +138,11 @@ create table if not exists public.equipment (
   name text not null,
   room_name text not null,
   quantity integer not null default 1 check (quantity > 0),
+  available_quantity integer not null default 0,
   condition text not null default 'Good',
   notes text not null default '',
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint equipment_available_quantity_check check (available_quantity >= 0 and available_quantity <= quantity)
 );
 
 create table if not exists public.room_keys (

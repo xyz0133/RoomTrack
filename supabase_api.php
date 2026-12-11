@@ -104,7 +104,7 @@ function sb_module_map(string $resource, array $r): array {
     if ($resource === 'schedules') return sb_map_schedule($r);
     if ($resource === 'calendar') return ['id'=>$r['id'],'title'=>$r['title'],'type'=>$r['event_type'],'date'=>$r['start_date'],'endDate'=>$r['end_date'],'description'=>$r['description'] ?? ''];
     if ($resource === 'issues') return ['id'=>$r['id'],'room'=>$r['room_name'],'description'=>$r['description'],'reportedById'=>$r['reporter_id'],'status'=>$r['status'],'resolution'=>$r['resolution'] ?? ''];
-    if ($resource === 'equipment') return ['id'=>$r['id'],'name'=>$r['name'],'room'=>$r['room_name'],'quantity'=>(int)$r['quantity'],'condition'=>$r['condition'],'notes'=>$r['notes'] ?? ''];
+    if ($resource === 'equipment') return ['id'=>$r['id'],'name'=>$r['name'],'room'=>$r['room_name'],'quantity'=>(int)$r['quantity'],'availableQuantity'=>(int)($r['available_quantity'] ?? $r['quantity']),'condition'=>$r['condition'],'notes'=>$r['notes'] ?? ''];
     if ($resource === 'keys') return ['id'=>$r['id'],'name'=>$r['name'],'room'=>$r['room_name'],'location'=>$r['location'] ?? ''];
     if ($resource === 'announcements') return ['id'=>$r['id'],'title'=>$r['title'],'message'=>$r['message'],'createdAt'=>$r['created_at']];
     if ($resource === 'key-transactions') return ['id'=>$r['id'],'keyId'=>$r['key_id'],'borrowerId'=>$r['borrower_id'],'checkedOutAt'=>$r['checked_out_at'],'returnedAt'=>$r['returned_at'],'status'=>$r['status']];
@@ -117,7 +117,12 @@ function sb_module_payload(string $resource, array $p, array $user): array {
     }
     if ($resource === 'calendar') return ['title'=>trim((string)($p['title'] ?? '')), 'event_type'=>(string)($p['type'] ?? 'Other'), 'start_date'=>(string)($p['date'] ?? ''), 'end_date'=>(string)($p['endDate'] ?? $p['date'] ?? ''), 'description'=>trim((string)($p['description'] ?? '')), 'created_by'=>$user['id']];
     if ($resource === 'issues') return ['room_name'=>(string)($p['room'] ?? ''),'description'=>trim((string)($p['description'] ?? '')),'reporter_id'=>$user['id']];
-    if ($resource === 'equipment') return ['name'=>trim((string)($p['name'] ?? '')),'room_name'=>(string)($p['room'] ?? ''),'quantity'=>max(1,(int)($p['quantity'] ?? 1)),'condition'=>(string)($p['condition'] ?? 'Good'),'notes'=>(string)($p['notes'] ?? '')];
+    if ($resource === 'equipment') {
+        $quantity = max(1, (int)($p['quantity'] ?? 1));
+        $available = array_key_exists('availableQuantity', $p) ? (int)$p['availableQuantity'] : $quantity;
+        if ($available < 0 || $available > $quantity) sb_out(400, ['error'=>'Available quantity must be between zero and the total quantity.']);
+        return ['name'=>trim((string)($p['name'] ?? '')),'room_name'=>(string)($p['room'] ?? ''),'quantity'=>$quantity,'available_quantity'=>$available,'condition'=>(string)($p['condition'] ?? 'Good'),'notes'=>(string)($p['notes'] ?? '')];
+    }
     if ($resource === 'keys') return ['name'=>trim((string)($p['name'] ?? '')),'room_name'=>(string)($p['room'] ?? ''),'location'=>(string)($p['location'] ?? '')];
     if ($resource === 'announcements') return ['title'=>trim((string)($p['title'] ?? '')),'message'=>trim((string)($p['message'] ?? '')),'created_by'=>$user['id']];
     return [];
