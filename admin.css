@@ -49,19 +49,22 @@
 .profile-photo-row { display:flex; align-items:center; gap:16px; margin:16px 0; }
 .profile-photo { width:76px; height:76px; border-radius:50%; object-fit:cover; background:#edf0ff; border:2px solid var(--line); }
 .profile-file-label { display:inline-block; cursor:pointer; margin-right:8px; }
-.account-table { width:100%; min-width:840px; table-layout:auto; }
-.account-table .account-col-name,
-.account-table .account-col-login { width:auto; }
+.account-table { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-rows:minmax(56px,auto); width:100%; min-width:1240px; }
+.account-table:not(.has-actions) { grid-template-columns:repeat(4,minmax(0,1fr)); min-width:840px; }
+.account-table thead,
+.account-table tbody,
+.account-table tr { display:contents; }
+.account-table th,
+.account-table td { min-width:0; padding:6px 8px; text-align:center; }
+.account-table th { min-width:0; padding:8px; text-align:center; }
 .account-table .account-col-role,
 .account-table .account-col-status,
-.account-table .account-col-actions { width:1%; white-space:nowrap; }
-.account-table .account-col-role,
-.account-table .account-col-status { text-align:left; }
-.account-table .account-col-actions { text-align:right; }
-.account-table tbody tr { height:56px; }
-.account-table tbody td { height:56px; padding:8px 9px; }
+.account-table .account-col-actions { white-space:nowrap; }
+.account-table .account-col-actions { text-align:center; }
+.account-table tbody td { height:56px; }
+.account-table tr[hidden] { display:none; }
 .account-table .account-status-cell .pill { min-width:58px; }
-.account-table .account-row-actions { display:flex; justify-content:flex-end; align-items:center; flex-wrap:nowrap; gap:6px; white-space:nowrap; }
+.account-table .account-row-actions { display:flex; justify-content:center; align-items:center; flex-wrap:nowrap; gap:6px; white-space:nowrap; }
 .account-table .account-row-actions .action { flex:0 0 auto; width:auto; height:30px; min-height:30px; padding:0 9px; font-size:12px; line-height:1; white-space:nowrap; }
 .message-new {
   border-color: #d9a11a !important;
