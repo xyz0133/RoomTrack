@@ -50,17 +50,15 @@
 .profile-photo { width:76px; height:76px; border-radius:50%; object-fit:cover; background:#edf0ff; border:2px solid var(--line); }
 .profile-file-label { display:inline-block; cursor:pointer; margin-right:8px; }
 .account-table { table-layout:fixed; min-width:960px; }
-.account-table.has-actions th:nth-child(1) { width:15%; }
-.account-table.has-actions th:nth-child(2) { width:11%; }
-.account-table.has-actions th:nth-child(3) { width:14%; }
-.account-table.has-actions th:nth-child(4) { width:23%; }
-.account-table.has-actions th:nth-child(5) { width:12%; }
-.account-table.has-actions th:nth-child(6), .account-table.has-actions td.account-actions-cell { width:25%; }
-.account-table:not(.has-actions) th:nth-child(1) { width:20%; }
-.account-table:not(.has-actions) th:nth-child(2) { width:12%; }
-.account-table:not(.has-actions) th:nth-child(3) { width:18%; }
-.account-table:not(.has-actions) th:nth-child(4) { width:35%; }
-.account-table:not(.has-actions) th:nth-child(5) { width:15%; }
+.account-table.has-actions th:nth-child(1) { width:18%; }
+.account-table.has-actions th:nth-child(2) { width:12%; }
+.account-table.has-actions th:nth-child(3) { width:30%; }
+.account-table.has-actions th:nth-child(4) { width:12%; }
+.account-table.has-actions th:nth-child(5), .account-table.has-actions td.account-actions-cell { width:28%; }
+.account-table:not(.has-actions) th:nth-child(1) { width:22%; }
+.account-table:not(.has-actions) th:nth-child(2) { width:15%; }
+.account-table:not(.has-actions) th:nth-child(3) { width:43%; }
+.account-table:not(.has-actions) th:nth-child(4) { width:20%; }
 .account-table th:nth-child(5),
 .account-table td.account-status-cell { text-align:center; }
 .account-table td.account-status-cell .pill { min-width:58px; }
