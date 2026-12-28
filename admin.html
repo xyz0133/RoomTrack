@@ -212,14 +212,22 @@ function rowsToScheduleObjects(matrix) {
 }
 function parseCorScheduleCell(value, fallbackSection=''){
     const dayMap={M:'Monday',T:'Tuesday',W:'Wednesday',TH:'Thursday',F:'Friday',S:'Saturday'},out=[];
-    for(const rawLine of String(value||'').split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean)){
-        const line=rawLine.replace(/\s+Faculty\s*:.+$/i,'').replace(/\b(?:LEC|LAB)\b/gi,'').trim();
+    const rawLines=String(value||'').split(/[\r\n]+/).map(x=>x.replace(/\s+Faculty\s*:.+$/i,'').replace(/\b(?:LEC|LAB)\b/gi,'').trim()).filter(Boolean),logicalLines=[];
+    for(const part of rawLines){
+        if(/^Faculty\s*:/i.test(part))continue;
+        const previous=logicalLines.at(-1),isTimeContinuation=/^(?:\d{1,2}(?::\d{2})?\s*(?:AM|PM)?|\/)/i.test(part);
+        if(previous&&(/[-–/]\s*$/.test(previous)||isTimeContinuation)&&!/(?:^|\s)(?:TH|M|T|W|F|S)(?:\s*\/\s*(?:TH|M|T|W|F|S))*\s+\d/i.test(part))logicalLines[logicalLines.length-1]=`${previous} ${part}`;
+        else logicalLines.push(part);
+    }
+    const to24=value=>{const m=String(value).replace(/\s/g,'').toUpperCase().match(/^(\d{1,2})(?::(\d{2})(?::\d{2})?)?(AM|PM)?$/);if(!m)return'';let h=Number(m[1]),min=Number(m[2]||0);if(m[3]==='PM'&&h<12)h+=12;if(m[3]==='AM'&&h===12)h=0;if(!m[3]&&h>23||h>23||min>59)return'';return`${String(h).padStart(2,'0')}:${String(min).padStart(2,'0')}`;};
+    for(const rawLine of logicalLines){
+        const line=rawLine.trim();
         const match=line.match(/^(?:(?:\d{1,3})\s*[-–]\s*)?(.+?)\s*[-–]\s*((?:TH|M|T|W|F|S)(?:\s*\/\s*(?:TH|M|T|W|F|S))*)\s+(.+)$/i);
         const compact=line.match(/^((?:TH|M|T|W|F|S)(?:\s*\/\s*(?:TH|M|T|W|F|S))*)\s+(.+)$/i);
         const section=match?match[1].trim():fallbackSection,daysText=match?match[2]:(compact?compact[1]:''),timeText=match?match[3]:(compact?compact[2]:'');
         if(!daysText||!timeText)continue;
         const days=daysText.split('/').map(x=>x.trim().toUpperCase());
-        const times=Array.from(timeText.matchAll(/(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–]\s*(\d{1,2}:\d{2}(?::\d{2})?)/g),m=>({start:m[1].slice(0,5),end:m[2].slice(0,5)}));
+        const times=Array.from(timeText.matchAll(/(\d{1,2}(?::\d{2}(?::\d{2})?)?\s*(?:AM|PM)?)\s*[-–]\s*(\d{1,2}(?::\d{2}(?::\d{2})?)?\s*(?:AM|PM)?)/gi),m=>({start:to24(m[1]),end:to24(m[2])})).filter(t=>t.start&&t.end);
         if(!times.length)continue;days.forEach((token,index)=>{const t=times.length===1?times[0]:times[index];if(t&&dayMap[token])out.push({section:section||fallbackSection,day:dayMap[token],startTime:t.start,endTime:t.end});});
     }return out;
 }
@@ -292,16 +300,15 @@ function pupScheduleMatrix(data){
     return matrix.length>1?matrix:null;
 }
 function pupCorScheduleRows(data){
-    const words=Array.isArray(data?.words)?data.words:(data?.lines||[]).flatMap(line=>line.words||[]);const placed=words.filter(w=>w?.bbox&&String(w.text||'').trim()).map(w=>({text:String(w.text).trim(),x0:Number(w.bbox.x0),x1:Number(w.bbox.x1),y0:Number(w.bbox.y0),y1:Number(w.bbox.y1)}));if(!placed.length)return null;
-    const width=Math.max(...placed.map(w=>w.x1)),scheduleWord=placed.find(w=>headerKey(w.text)==='schedule');if(!scheduleWord)return null;const scheduleY=(scheduleWord.y0+scheduleWord.y1)/2,headerWords=placed.filter(w=>Math.abs((w.y0+w.y1)/2-scheduleY)<26),header={cy:Math.max(...headerWords.map(w=>w.y1)),words:headerWords};if(!headerWords.some(w=>/subject|code/i.test(w.text)))return null;
-    const centers={},codeCandidates=[];for(const w of header.words){const k=headerKey(w.text),x=(w.x0+w.x1)/2;if(k==='schedule')centers.schedule=x;if(k==='description'||k==='title')centers.title=x;if(k==='code')codeCandidates.push(x);if(k==='section')centers.section=x;if(w.text==='#')centers.hash=x;}
-    if(codeCandidates.length)centers.code=Math.min(...codeCandidates);if(centers.code===undefined){const w=header.words.find(x=>headerKey(x.text)==='subject');centers.code=w?(w.x0+w.x1)/2:width*.1;}if(centers.title===undefined)centers.title=width*.3;if(centers.schedule===undefined)return null;
-    const codeLeft=centers.hash!==undefined?(centers.hash+centers.code)/2:Math.max(0,centers.code-width*.04),boundaries=[codeLeft,(centers.code+centers.title)/2,centers.section!==undefined?(centers.title+centers.section)/2:(centers.title+centers.schedule)/2,centers.section!==undefined?(centers.section+centers.schedule)/2:centers.schedule,width+1];
-    const afterHeader=placed.filter(w=>w.y0>header.cy+5),numberWords=afterHeader.filter(w=>/^\d{1,2}$/.test(w.text)&&w.x1<boundaries[0]+width*.07).sort((a,b)=>a.y0-b.y0);let starts=numberWords.filter((w,i,list)=>i===0||w.y0-list[i-1].y0>18);
-    if(!starts.length){const codeWords=afterHeader.filter(w=>((w.x0+w.x1)/2)>=boundaries[0]&&((w.x0+w.x1)/2)<boundaries[1]).sort((a,b)=>a.y0-b.y0||a.x0-b.x0),codeLines=[];for(const w of codeWords){const cy=(w.y0+w.y1)/2;let line=codeLines.find(x=>Math.abs(x.cy-cy)<14);if(!line){line={cy,words:[]};codeLines.push(line);}line.words.push(w);}starts=codeLines.filter(line=>/\b[A-Z]{2,8}\s*\d{2,4}[A-Z0-9-]*\b/i.test(line.words.sort((a,b)=>a.x0-b.x0).map(w=>w.text).join(' '))).sort((a,b)=>a.cy-b.cy).map(line=>({y0:line.cy,y1:line.cy}));}
-    if(!starts.length)return null;
-    const cellText=(ws,lo,hi)=>{const selected=ws.filter(w=>((w.x0+w.x1)/2)>=lo&&((w.x0+w.x1)/2)<hi).sort((a,b)=>a.y0-b.y0||a.x0-b.x0),lines=[];for(const w of selected){let line=lines.find(x=>Math.abs(x.cy-(w.y0+w.y1)/2)<12);if(!line){line={cy:(w.y0+w.y1)/2,ws:[]};lines.push(line);}line.ws.push(w);}return lines.sort((a,b)=>a.cy-b.cy).map(l=>l.ws.sort((a,b)=>a.x0-b.x0).map(w=>w.text).join(' ').trim()).join('\n');};
-    const out=[];for(let i=0;i<starts.length;i++){const top=starts[i].y0-5,bottom=(starts[i+1]?.y0??Math.max(...placed.map(w=>w.y1))+2)-5,ws=placed.filter(w=>(w.y0+w.y1)/2>=top&&(w.y0+w.y1)/2<bottom),code=cellText(ws,boundaries[0],boundaries[1]),title=cellText(ws,boundaries[1],boundaries[2]),section=centers.section!==undefined?cellText(ws,boundaries[2],boundaries[3]):'',schedule=cellText(ws,centers.section!==undefined?boundaries[3]:boundaries[2],width+1);if(!code||!schedule)continue;for(const entry of parseCorScheduleCell(schedule,section)){out.push({subject:`${code.replace(/\s+/g,' ').trim()}${title?` · ${title.replace(/\s+/g,' ').trim()}`:''}`,section:entry.section,professor:'TBA',professorId:'',room:'TBA',day:entry.day,startTime:entry.startTime,endTime:entry.endTime,term:''});}}
+    const words=Array.isArray(data?.words)?data.words:(data?.lines||[]).flatMap(line=>line.words||[]),placed=words.filter(w=>w?.bbox&&String(w.text||'').trim()).map(w=>({text:String(w.text).trim(),x0:Number(w.bbox.x0),x1:Number(w.bbox.x1),y0:Number(w.bbox.y0),y1:Number(w.bbox.y1)}));if(!placed.length)return null;
+    const width=Math.max(...placed.map(w=>w.x1)),scheduleWord=placed.find(w=>headerKey(w.text)==='schedule');if(!scheduleWord)return null;const scheduleY=(scheduleWord.y0+scheduleWord.y1)/2,headerWords=placed.filter(w=>Math.abs((w.y0+w.y1)/2-scheduleY)<26),headerBottom=Math.max(...headerWords.map(w=>w.y1));if(!headerWords.some(w=>/subject|code/i.test(w.text)))return null;
+    const headerWord=keys=>headerWords.filter(w=>keys.includes(headerKey(w.text))).sort((a,b)=>a.x0-b.x0)[0],codeHeader=headerWord(['code']),titleHeader=headerWord(['description','title']),sectionHeader=headerWord(['section']),lecHeader=headerWord(['lec']);if(!codeHeader||!titleHeader)return null;
+    const codeMin=codeHeader.x0-18,codeMax=titleHeader.x0-10,titleMin=titleHeader.x0-10,titleMax=(sectionHeader?.x0||lecHeader?.x0||scheduleWord.x0)-10,scheduleMin=scheduleWord.x0-12;
+    const afterHeader=placed.filter(w=>w.y0>headerBottom+2),codeWords=afterHeader.filter(w=>((w.x0+w.x1)/2)>=codeMin&&((w.x0+w.x1)/2)<codeMax).sort((a,b)=>a.y0-b.y0||a.x0-b.x0),codeLines=[];
+    for(const w of codeWords){const cy=(w.y0+w.y1)/2;let line=codeLines.find(x=>Math.abs(x.cy-cy)<14);if(!line){line={cy,words:[]};codeLines.push(line);}line.words.push(w);}
+    const starts=codeLines.filter(line=>/\b[A-Z]{2,8}\s*\d{2,4}[A-Z0-9-]*\b/i.test(line.words.sort((a,b)=>a.x0-b.x0).map(w=>w.text).join(' '))).sort((a,b)=>a.cy-b.cy).map(line=>({y0:line.cy}));if(!starts.length)return null;
+    const cellText=(ws,lo,hi)=>{const selected=ws.filter(w=>((w.x0+w.x1)/2)>=lo&&((w.x0+w.x1)/2)<hi).sort((a,b)=>a.y0-b.y0||a.x0-b.x0),lines=[];for(const w of selected){let line=lines.find(x=>Math.abs(x.cy-(w.y0+w.y1)/2)<11);if(!line){line={cy:(w.y0+w.y1)/2,ws:[]};lines.push(line);}line.ws.push(w);}return lines.sort((a,b)=>a.cy-b.cy).map(l=>l.ws.sort((a,b)=>a.x0-b.x0).map(w=>w.text).join(' ').trim()).join('\n');};
+    const out=[];for(let i=0;i<starts.length;i++){const top=starts[i].y0-5,bottom=(starts[i+1]?.y0??Math.max(...placed.map(w=>w.y1))+2)-5,ws=placed.filter(w=>(w.y0+w.y1)/2>=top&&(w.y0+w.y1)/2<bottom),codeText=cellText(ws,codeMin,codeMax),code=codeText.match(/\b[A-Z]{2,8}\s*\d{2,4}[A-Z0-9-]*\b/i)?.[0]||'',title=cellText(ws,titleMin,titleMax).replace(/\s+/g,' ').trim(),schedule=cellText(ws,scheduleMin,width+1),section=sectionHeader?cellText(ws,sectionHeader.x0-15,sectionHeader.x1+45).match(/\b[A-Z]{2,8}\s*\d+\s*-\s*\d+\b/i)?.[0]||'':'';if(!code||!schedule)continue;for(const entry of parseCorScheduleCell(schedule,section)){out.push({subject:`${code.replace(/\s+/g,' ').trim()}${title?` · ${title}`:''}`,section:entry.section,professor:'TBA',professorId:'',room:'TBA',day:entry.day,startTime:entry.startTime,endTime:entry.endTime,term:''});}}
     return out.length?out:null;
 }
 async function readScheduleImportFile() {
