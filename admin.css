@@ -58,7 +58,9 @@
 .account-table td { min-width:0; padding:6px 8px; text-align:center; }
 .account-table th { min-width:0; padding:8px; text-align:center; }
 .account-table .account-col-name,
-.account-table .account-col-login { text-align:left; }
+.account-table .account-col-login,
+.account-table .account-col-role,
+.account-table .account-col-status { text-align:left; }
 .account-table .account-col-role,
 .account-table .account-col-status,
 .account-table .account-col-actions { white-space:nowrap; }
