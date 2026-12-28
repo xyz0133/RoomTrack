@@ -150,7 +150,7 @@
 .notification-wrap{z-index:3}
 #toast{position:fixed;z-index:60;top:82px;right:14px;width:min(360px,calc(100vw - 28px));pointer-events:none}
 .toast{position:static;max-width:100%;line-height:1.45;box-shadow:0 8px 26px #22151a35}
-.schedule-actions{position:relative}
+.schedule-actions,.action-dropdown{position:relative}
 .schedule-menu-trigger{display:flex;align-items:center;gap:10px;min-height:38px}
 .schedule-actions-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:max-content;min-width:230px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 28px #14244924}
 .schedule-actions-menu[hidden]{display:none}
