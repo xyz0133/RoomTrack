@@ -159,6 +159,7 @@
 .schedule-import-table{max-height:360px;overflow:auto}
 .schedule-import-table input,.schedule-import-table select{min-width:90px;max-width:155px;padding:7px;border:1px solid var(--line);border-radius:6px;font-size:10px}
 .schedule-import-table .import-invalid{border:2px solid #c73342;background:#fff1f2}
+.primary:disabled{opacity:.52;cursor:wait}
 .import-term-warning{background:#fff7e7;border-color:#edca77;color:#72500d}.import-term-choices{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}.import-term-choices label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink)}.import-term-choices input{accent-color:var(--blue)}.import-term-choices input:disabled+span{color:#8b8582}
 @media(max-width:560px){#toast{top:70px;right:8px;width:min(320px,calc(100vw - 16px))}.schedule-actions-menu{left:0;right:auto;width:min(270px,calc(100vw - 100px));min-width:0}}
 body{background:#fff}
