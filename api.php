@@ -307,7 +307,7 @@ try {
         if(!$admin)out(401,['error'=>'Administrator sign-in required.']);$p=input();$name=mb_substr(trim((string)($p['name']??'')),0,120);$email=strtolower(trim((string)($p['email']??'')));$section=mb_substr(trim((string)($p['section']??'')),0,80);if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL))out(400,['error'=>'Enter a name and valid email.']);$q=$db->prepare('UPDATE users SET name=?,email=?,section=? WHERE id=?');$q->execute([$name,$email,$section,$m[1]]);if(!$q->rowCount()){$q=$db->prepare('SELECT id FROM users WHERE id=?');$q->execute([$m[1]]);if(!$q->fetchColumn())out(404,['error'=>'User not found.']);}out(200,['ok'=>true]);
     }
     if(preg_match('#^/api/users/(\d+)$#',$path,$m)&&$method==='DELETE'){
-        if(!$admin)out(401,['error'=>'Administrator sign-in required.']);$q=$db->prepare('DELETE FROM users WHERE id=?');$q->execute([$m[1]]);if(!$q->rowCount())out(404,['error'=>'User not found.']);out(200,['ok'=>true]);
+        if(!$admin)out(401,['error'=>'Administrator sign-in required.']);$q=$db->prepare('SELECT status FROM users WHERE id=?');$q->execute([$m[1]]);$accountStatus=$q->fetchColumn();if($accountStatus===false)out(404,['error'=>'User not found.']);if(strtolower((string)$accountStatus)!=='inactive')out(409,['error'=>'Deactivate this account before deleting it.']);$q=$db->prepare('DELETE FROM users WHERE id=?');$q->execute([$m[1]]);out(200,['ok'=>true]);
     }
     if($path==='/api/terms'&&$method==='GET'){
         if(!$session)out(401,['error'=>'Please sign in.']);
