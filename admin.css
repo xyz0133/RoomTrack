@@ -49,6 +49,7 @@
 .profile-photo-row { display:flex; align-items:center; gap:16px; margin:16px 0; }
 .profile-photo { width:76px; height:76px; border-radius:50%; object-fit:cover; background:#edf0ff; border:2px solid var(--line); }
 .profile-file-label { display:inline-block; cursor:pointer; margin-right:8px; }
+.room-actions { display:flex; align-items:center; gap:6px; white-space:nowrap; }
 .account-table { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(260px,1.4fr); grid-auto-rows:minmax(56px,auto); width:100%; min-width:840px; }
 .account-table:not(.has-actions) { grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr) minmax(0,.7fr); }
 .account-table thead,
