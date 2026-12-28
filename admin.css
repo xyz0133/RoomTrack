@@ -143,4 +143,21 @@
 .labhead-mode .nav{display:flex;flex-direction:column}.labhead-mode .nav-section{display:none}.labhead-mode .nav button[onclick*="show('reservations'"]{order:1}.labhead-mode .nav button[onclick*="show('maintenance'"]{order:2}.labhead-mode .nav button[onclick*="show('equipment'"]{order:3}.labhead-mode .nav button[onclick*="show('rooms'"]{order:4}.labhead-mode .nav button[onclick*="show('overview'"]{order:5}.labhead-mode .nav button[onclick*="show('profile'"]{order:6}.account-tabs,.asset-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:13px;overflow:auto}.account-tabs button,.asset-tabs button{white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;padding:10px 12px;color:var(--muted);font-size:11px;font-weight:700}.account-tabs button.active,.asset-tabs button.active{border-color:var(--blue);color:var(--blue)}.account-tools{display:flex;gap:8px;margin:12px 0}.account-tools input,.account-tools select{border:1px solid var(--line);border-radius:7px;padding:9px 10px;font-size:11px}.account-tools input{flex:1;min-width:180px}.asset-summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.asset-chip{border:1px solid var(--line);border-radius:7px;padding:7px 10px;color:var(--muted);font-size:10px}.asset-chip b{color:var(--ink)}
 .nav button[hidden]{display:none!important}
 @media(max-width:560px){.account-tools{flex-direction:column}.account-tools input,.account-tools select{width:100%}}
+
+/* Modal-safe notifications and accessible schedule action menu. */
+.modalbg{z-index:40}
+.layout.modal-open .notification-button{opacity:.45;pointer-events:none}
+.notification-wrap{z-index:3}
+#toast{position:fixed;z-index:60;top:82px;right:14px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+.toast{position:static;max-width:100%;line-height:1.45;box-shadow:0 8px 26px #22151a35}
+.schedule-actions{position:relative}
+.schedule-menu-trigger{display:flex;align-items:center;gap:10px;min-height:38px}
+.schedule-actions-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:max-content;min-width:230px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 28px #14244924}
+.schedule-actions-menu[hidden]{display:none}
+.schedule-actions-menu button{display:block;width:100%;padding:10px 11px;border:0;border-radius:6px;background:#fff;text-align:left;color:var(--ink);font-size:11px}
+.schedule-actions-menu button:hover,.schedule-actions-menu button:focus-visible{background:#fff6e8;outline:2px solid transparent}
+.schedule-import-table{max-height:360px;overflow:auto}
+.schedule-import-table input,.schedule-import-table select{min-width:90px;max-width:155px;padding:7px;border:1px solid var(--line);border-radius:6px;font-size:10px}
+.schedule-import-table .import-invalid{border:2px solid #c73342;background:#fff1f2}
+@media(max-width:560px){#toast{top:70px;right:8px;width:min(320px,calc(100vw - 16px))}.schedule-actions-menu{left:0;right:auto;width:min(270px,calc(100vw - 100px));min-width:0}}
 body{background:#fff}
