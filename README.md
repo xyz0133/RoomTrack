@@ -33,8 +33,8 @@ Free hosts may restrict third-party apps from calling a site's PHP API. Confirm 
 The XAMPP/local path continues to use the MySQL API. On Vercel, `api.php`
 switches to `supabase_api.php` and authenticates with Supabase Auth. The web
 console reads and updates the normalized tables used by the Android app
-(`profiles`, `rooms`, `schedules`, `reservations`, `room_keys`, and related
-tables). Do not deploy against the older `supabase/schema.sql` web prototype.
+(`profiles`, `rooms`, `schedules`, `reservations`, and related tables). Do not
+deploy against the older `supabase/schema.sql` web prototype.
 
 For a new, empty Supabase project, first apply
 `RoomTrack-Android/sql/RoomTrack-schema-database.sql` from the supplied Android

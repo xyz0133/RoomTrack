@@ -145,23 +145,6 @@ create table if not exists public.equipment (
   constraint equipment_available_quantity_check check (available_quantity >= 0 and available_quantity <= quantity)
 );
 
-create table if not exists public.room_keys (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  room_name text not null,
-  location text not null default '',
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.key_transactions (
-  id uuid primary key default gen_random_uuid(),
-  key_id uuid not null references public.room_keys(id) on delete restrict,
-  borrower_id uuid not null references public.profiles(id) on delete restrict,
-  checked_out_at timestamptz not null default now(),
-  returned_at timestamptz,
-  status text not null default 'Checked out' check (status in ('Checked out', 'Returned'))
-);
-
 create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
   title text not null,
@@ -265,8 +248,6 @@ alter table public.class_sessions enable row level security;
 alter table public.class_cancellations enable row level security;
 alter table public.maintenance_issues enable row level security;
 alter table public.equipment enable row level security;
-alter table public.room_keys enable row level security;
-alter table public.key_transactions enable row level security;
 alter table public.announcements enable row level security;
 alter table public.notifications enable row level security;
 
@@ -387,24 +368,6 @@ create policy "signed-in users read equipment" on public.equipment
   for select to authenticated using (true);
 create policy "lab head manages equipment" on public.equipment
   for all to authenticated
-  using ((select public.roomtrack_role()) = 'lab_head')
-  with check ((select public.roomtrack_role()) = 'lab_head');
-
-create policy "signed-in users read room keys" on public.room_keys
-  for select to authenticated using (true);
-create policy "lab head manages room keys" on public.room_keys
-  for all to authenticated
-  using ((select public.roomtrack_role()) = 'lab_head')
-  with check ((select public.roomtrack_role()) = 'lab_head');
-
-create policy "borrower and managers read key transactions" on public.key_transactions
-  for select to authenticated
-  using (borrower_id = (select auth.uid()) or (select public.roomtrack_role()) in ('department_chair', 'lab_head'));
-create policy "signed-in user creates own key transaction" on public.key_transactions
-  for insert to authenticated
-  with check (borrower_id = (select auth.uid()) and (select public.roomtrack_role()) in ('professor', 'lab_head'));
-create policy "lab head updates key transactions" on public.key_transactions
-  for update to authenticated
   using ((select public.roomtrack_role()) = 'lab_head')
   with check ((select public.roomtrack_role()) = 'lab_head');
 

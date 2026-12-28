@@ -12,6 +12,46 @@ create table if not exists public.web_equipment (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.web_workstations (
+  id uuid primary key default gen_random_uuid(),
+  room_name text not null,
+  workstation_number text not null,
+  installed_software text[] not null default '{}',
+  status text not null default 'Available',
+  notes text not null default '',
+  last_used_by text not null default '',
+  last_used_at timestamptz,
+  updated_at timestamptz not null default now(),
+  unique(room_name, workstation_number)
+);
+
+create table if not exists public.web_workstation_usage (
+  id uuid primary key default gen_random_uuid(),
+  workstation_id uuid not null references public.web_workstations(id) on delete cascade,
+  room_name text not null,
+  workstation_number text not null,
+  user_id uuid references public.profiles(id) on delete set null,
+  user_name text not null,
+  used_at timestamptz not null default now(),
+  notes text not null default ''
+);
+
+create table if not exists public.web_equipment_loans (
+  id uuid primary key default gen_random_uuid(),
+  equipment_id uuid references public.web_equipment(id) on delete set null,
+  equipment_name text not null,
+  room_name text not null default '',
+  quantity integer not null default 1 check(quantity > 0),
+  borrower_id uuid references public.profiles(id) on delete set null,
+  borrower_name text not null,
+  condition_out text not null default 'Good',
+  condition_returned text not null default '',
+  status text not null default 'Borrowed' check(status in ('Borrowed','Returned')),
+  borrowed_at timestamptz not null default now(),
+  returned_at timestamptz,
+  notes text not null default ''
+);
+
 create table if not exists public.web_announcements (
   id uuid primary key default gen_random_uuid(),
   title text not null,
@@ -32,6 +72,9 @@ alter table public.reservations
   add column if not exists web_suggestion jsonb;
 
 alter table public.web_equipment enable row level security;
+alter table public.web_workstations enable row level security;
+alter table public.web_workstation_usage enable row level security;
+alter table public.web_equipment_loans enable row level security;
 alter table public.web_announcements enable row level security;
 alter table public.web_reservation_messages enable row level security;
 
@@ -39,6 +82,19 @@ drop policy if exists "web equipment manager access" on public.web_equipment;
 create policy "web equipment manager access" on public.web_equipment
   for all to authenticated
   using ((select public.app_role()) in ('lab_head','chair'))
+  with check ((select public.app_role()) in ('lab_head','chair'));
+
+drop policy if exists "web workstation manager access" on public.web_workstations;
+create policy "web workstation manager access" on public.web_workstations
+  for all to authenticated using ((select public.app_role()) in ('lab_head','chair'))
+  with check ((select public.app_role()) in ('lab_head','chair'));
+drop policy if exists "web workstation usage manager access" on public.web_workstation_usage;
+create policy "web workstation usage manager access" on public.web_workstation_usage
+  for all to authenticated using ((select public.app_role()) in ('lab_head','chair'))
+  with check ((select public.app_role()) in ('lab_head','chair'));
+drop policy if exists "web equipment loan manager access" on public.web_equipment_loans;
+create policy "web equipment loan manager access" on public.web_equipment_loans
+  for all to authenticated using ((select public.app_role()) in ('lab_head','chair'))
   with check ((select public.app_role()) in ('lab_head','chair'));
 
 drop policy if exists "web announcements read" on public.web_announcements;
@@ -51,6 +107,9 @@ create policy "web announcements chair write" on public.web_announcements
   with check ((select public.app_role()) = 'chair');
 
 grant select, insert, update, delete on public.web_equipment to authenticated;
+grant select, insert, update, delete on public.web_workstations to authenticated;
+grant select, insert, update, delete on public.web_workstation_usage to authenticated;
+grant select, insert, update, delete on public.web_equipment_loans to authenticated;
 grant select, insert, update, delete on public.web_announcements to authenticated;
 grant select, insert, delete on public.web_reservation_messages to authenticated;
 

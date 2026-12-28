@@ -14,7 +14,7 @@ $sqlite = new PDO('sqlite:' . $sourceFile, null, null, [PDO::ATTR_DEFAULT_FETCH_
 $mysql = roomtrack_db();
 $tables = [
     'schedules'=>'schedules','subjects'=>'subjects','sections'=>'sections','academic_calendar'=>'calendar',
-    'maintenance_issues'=>'issues','equipment'=>'equipment','room_keys'=>'keys','key_transactions'=>'key-transactions',
+    'maintenance_issues'=>'issues','equipment'=>'equipment',
     'announcements'=>'announcements','schedule_changes'=>'schedule-changes'
 ];
 $mysql->beginTransaction();
