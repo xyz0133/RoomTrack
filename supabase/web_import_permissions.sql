@@ -5,6 +5,10 @@ begin;
 alter table public.schedules
   alter column room_id drop not null;
 
+-- COR imports do not include an assigned professor; NULL represents TBA.
+alter table public.schedules
+  alter column professor_id drop not null;
+
 drop policy if exists "notif insert own" on public.notifications;
 create policy "notif insert own" on public.notifications
   for insert to authenticated
